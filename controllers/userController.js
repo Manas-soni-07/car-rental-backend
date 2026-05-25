@@ -1,20 +1,25 @@
-// controllers/userController.js
+
 const Booking = require("../models/Booking");
-const Car = require("../models/Car");
+const { sendSuccess, sendError } = require("../utils/apiResponse");
 
 exports.getUserDashboard = async (req, res) => {
   try {
-    // User ke bookings
+
     const bookings = await Booking.find({ user: req.user._id })
       .populate("car")  // car details
       .populate("user"); // user details (optional)
 
-    // Total spent by user
-    const totalSpent = bookings.reduce((sum, b) => sum + b.totalPrice, 0);
+    const totalSpent = bookings.reduce(
+      (sum, b) => sum + (b.totalAmount || b.totalPrice || 0),
+      0,
+    );
 
-    res.json({ bookings, totalSpent });
+    return sendSuccess(res, {
+      message: "User dashboard fetched",
+      data: { bookings, totalSpent },
+    });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server Error" });
+    return sendError(res, { statusCode: 500, message: "Server Error" });
   }
 };

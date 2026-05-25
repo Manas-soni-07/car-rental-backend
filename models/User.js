@@ -11,6 +11,12 @@ const userSchema = new mongoose.Schema(
     required: true,
     unique: true,
   },
+  phoneNumber: {
+    type: String,
+    required: true,
+    unique: true,
+    match: [/^[0-9]{10}$/, "Please enter a valid 10 digit phone number"]
+  },
   password: {
     type: String,
     required: true,
@@ -20,6 +26,21 @@ const userSchema = new mongoose.Schema(
     enum: ["user", "host", "admin"],
     default: "user",
   },
+  isBlocked: {
+    type: Boolean,
+    default: false,
+  },
+  isVerifiedHost: {
+    type: Boolean,
+    default: false,
+  },
+  verificationStatus: {
+    type: String,
+    enum: ["pending", "approved", "rejected"],
+    default: "pending",
+  },
+  verificationSubmittedAt: Date,
+  verifiedAt: Date,
   avatar: {
     type: String,
   }

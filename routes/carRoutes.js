@@ -3,12 +3,19 @@ const { protect, allowRoles } = require("../middleware/auth.js");
 const {
   addCar,
   getAllCar,
+  searchCars,
+  getTrendingCars,
   getCarById,
   getHostCars,
   deleteCarByHost,
   updateCarByHost,
-} = require("../controllers/carController.js");
+} = require("../controllers/carController.js"); 
 const upload = require("../middleware/upload.js");
+const validate = require("../middleware/validate.js");
+const {
+  addCarSchema,
+  updateCarSchema,
+} = require("../validators/carValidators.js");
 
 const router = express.Router();
 
@@ -17,13 +24,15 @@ router.post(
   protect,
   allowRoles("host", "admin"),
   upload.single("image"),
+  validate(addCarSchema),
   addCar,
 );
 
-// Baaki routes same...
 router.get("/all-cars", getAllCar);
-router.get("/:id", getCarById);
+router.get("/search", searchCars);
+router.get("/trending", getTrendingCars);
 router.get("/host/my-cars", protect, allowRoles("host", "admin"), getHostCars);
+router.get("/:id", getCarById);
 router.delete(
   "/deletebyhost/:id",
   protect,
@@ -34,6 +43,8 @@ router.put(
   "/updatebyhost/:id",
   protect,
   allowRoles("host", "admin"),
+  upload.single("image"),
+  validate(updateCarSchema),
   updateCarByHost,
 );
 
